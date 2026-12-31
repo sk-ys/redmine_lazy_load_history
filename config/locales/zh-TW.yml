@@ -1,0 +1,12 @@
+# Traditional Chinese strings go here for Rails i18n
+zh-TW:
+  lazy_load_history:
+    button_show_more: 載入更多
+    title_button_show_more: 載入更多歷程記錄（Shift + 點擊可一次載入剩餘全部）
+    loading: 載入中...
+    error: 歷程記錄載入失敗
+    remaining_items_count: "尚有 %{count} 則"
+    settings:
+      initial_load_count: 初始顯示的歷程筆數
+      load_count: 每次載入的歷程筆數
+      max_load_per_request: 每次請求最多載入的歷程筆數
