@@ -98,7 +98,30 @@
     }
   }
 
-  function insertJournals(state, html) {
+  /**
+   * Recreates script tags in inserted entries so the browser executes them.
+   * @param {Element[]} entries
+   */
+  async function executeScripts(entries) {
+    const scripts = entries.flatMap((e) =>
+      e.tagName === "SCRIPT" ? [e] : [...e.querySelectorAll("script")]);
+
+    for (const script of scripts) {
+      const s = document.createElement("script");
+      for (const { name, value } of script.attributes) s.setAttribute(name, value);
+      s.textContent = script.textContent;
+
+      const isJs = /^$|javascript|^module$/i.test(s.type);
+      const wait = isJs && s.src && !script.hasAttribute("async");
+      if (wait) s.async = false;
+      const done = wait && new Promise((r) => (s.onload = s.onerror = r));
+
+      script.replaceWith(s);
+      if (done) await done;
+    }
+  }
+
+  async function insertJournals(state, html) {
     const existingEntries = journalEntries(state.container);
 
     const newEntries = Array.from(
@@ -113,6 +136,7 @@
       newEntries.forEach((entry) => {
         state.container.insertAdjacentElement("beforebegin", entry);
       });
+      await executeScripts(newEntries);
       return;
     }
 
@@ -128,6 +152,7 @@
         );
       });
     }
+    await executeScripts(newEntries);
 
     // Optionally refresh the history tab to ensure correct display of new entries for Extra Notes plugin
     if (typeof window.extraNotes?.refreshHistoryTab === "function") {
@@ -211,7 +236,7 @@
 
       const html = payload.html || "";
       if (html.length > 0) {
-        const loadedJournals = insertJournals(state, html);
+        const loadedJournals = await insertJournals(state, html);
 
         if (loadedJournals?.length > 0) {
           state.container.dispatchEvent(
