@@ -137,7 +137,7 @@
         state.container.insertAdjacentElement("beforebegin", entry);
       });
       await executeScripts(newEntries);
-      return;
+      return newEntries;
     }
 
     if (state.sortOrder === "asc") {
