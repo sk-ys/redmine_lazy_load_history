@@ -17,6 +17,7 @@ This improves page load performance for issues with many history entries.
 - **Configurable**: Set the initial display count and load count per request via Administration or each user's My account preferences
 - **RedmineRT Plugin Compatible**: Supports the [RedmineRT](https://github.com/MayamaTakeshi/redmine_rt) plugin's alternative history tab
 - **Redmine Extra Notes Plugin Compatible**: Supports the [Redmine Extra Notes](https://github.com/sk-ys/redmine_extra_notes) plugin's extra note tabs
+- **Script Re-Execution**: Recreates and executes `<script>` tags included in lazily loaded journal HTML
 
 ## Requirements
 
@@ -94,6 +95,11 @@ document.querySelectorAll(".lazy-load-history").forEach((container) => {
 	});
 });
 ```
+
+### Security note
+
+- The plugin now executes `<script>` tags found in lazily loaded journal HTML.
+- Ensure that journal HTML rendered on the server side is trusted and properly sanitized.
 
 ## Troubleshooting
 

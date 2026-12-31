@@ -98,6 +98,30 @@
     }
   }
 
+  /**
+   * Recreates script tags in inserted entries so the browser executes them.
+   * @param {Element[]} entries
+   */
+  function executeScripts(entries) {
+    const scripts = [];
+
+    entries.forEach((entry) => {
+      if (entry.tagName === "SCRIPT") scripts.push(entry);
+      scripts.push(...entry.querySelectorAll("script"));
+    });
+
+    scripts.forEach((script) => {
+      const executableScript = document.createElement("script");
+
+      Array.from(script.attributes).forEach((attribute) => {
+        executableScript.setAttribute(attribute.name, attribute.value);
+      });
+
+      executableScript.textContent = script.textContent;
+      script.replaceWith(executableScript);
+    });
+  }
+
   function insertJournals(state, html) {
     const existingEntries = journalEntries(state.container);
 
@@ -113,6 +137,7 @@
       newEntries.forEach((entry) => {
         state.container.insertAdjacentElement("beforebegin", entry);
       });
+      executeScripts(newEntries);
       return;
     }
 
@@ -128,6 +153,7 @@
         );
       });
     }
+    executeScripts(newEntries);
 
     // Optionally refresh the history tab to ensure correct display of new entries for Extra Notes plugin
     if (typeof window.extraNotes?.refreshHistoryTab === "function") {
