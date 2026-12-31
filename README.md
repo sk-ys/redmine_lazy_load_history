@@ -98,7 +98,7 @@ document.querySelectorAll(".lazy-load-history").forEach((container) => {
 
 ### Security note
 
-- The plugin now executes `<script>` tags found in lazily loaded journal HTML.
+- The plugin executes `<script>` tags found in lazily loaded journal HTML.
 - Ensure that journal HTML rendered on the server side is trusted and properly sanitized.
 
 ## Troubleshooting

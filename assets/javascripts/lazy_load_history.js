@@ -102,27 +102,26 @@
    * Recreates script tags in inserted entries so the browser executes them.
    * @param {Element[]} entries
    */
-  function executeScripts(entries) {
-    const scripts = [];
+  async function executeScripts(entries) {
+    const scripts = entries.flatMap((e) =>
+      e.tagName === "SCRIPT" ? [e] : [...e.querySelectorAll("script")]);
 
-    entries.forEach((entry) => {
-      if (entry.tagName === "SCRIPT") scripts.push(entry);
-      scripts.push(...entry.querySelectorAll("script"));
-    });
+    for (const script of scripts) {
+      const s = document.createElement("script");
+      for (const { name, value } of script.attributes) s.setAttribute(name, value);
+      s.textContent = script.textContent;
 
-    scripts.forEach((script) => {
-      const executableScript = document.createElement("script");
+      const isJs = /^$|javascript|^module$/i.test(s.type);
+      const wait = isJs && s.src && !script.hasAttribute("async");
+      if (wait) s.async = false;
+      const done = wait && new Promise((r) => (s.onload = s.onerror = r));
 
-      Array.from(script.attributes).forEach((attribute) => {
-        executableScript.setAttribute(attribute.name, attribute.value);
-      });
-
-      executableScript.textContent = script.textContent;
-      script.replaceWith(executableScript);
-    });
+      script.replaceWith(s);
+      if (done) await done;
+    }
   }
 
-  function insertJournals(state, html) {
+  async function insertJournals(state, html) {
     const existingEntries = journalEntries(state.container);
 
     const newEntries = Array.from(
@@ -137,7 +136,7 @@
       newEntries.forEach((entry) => {
         state.container.insertAdjacentElement("beforebegin", entry);
       });
-      executeScripts(newEntries);
+      await executeScripts(newEntries);
       return;
     }
 
@@ -153,7 +152,7 @@
         );
       });
     }
-    executeScripts(newEntries);
+    await executeScripts(newEntries);
 
     // Optionally refresh the history tab to ensure correct display of new entries for Extra Notes plugin
     if (typeof window.extraNotes?.refreshHistoryTab === "function") {
@@ -237,7 +236,7 @@
 
       const html = payload.html || "";
       if (html.length > 0) {
-        const loadedJournals = insertJournals(state, html);
+        const loadedJournals = await insertJournals(state, html);
 
         if (loadedJournals?.length > 0) {
           state.container.dispatchEvent(
